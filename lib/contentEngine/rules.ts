@@ -67,7 +67,7 @@ export function validateIdea(raw: RawIdea, closets: string[] = ["original"]): Id
   const t = getTemplate(raw.template);
   if (!t) return `unknown template ${raw.template}`;
   const inputs: Record<string, string> = {};
-  for (const i of raw.inputs ?? []) if (i.value?.trim()) inputs[i.name] = i.value.trim().slice(0, isMetaKey(i.name) ? 240 : 60);
+  for (const i of raw.inputs ?? []) if (i.value?.trim()) inputs[i.name] = i.value.trim().slice(0, i.name === META.filmNotes ? 600 : isMetaKey(i.name) ? 240 : 60);
   const direction = cleanDirection(raw.direction);
   if (direction) inputs[META.direction] = direction;
   for (const need of t.inputs) if (!inputs[need.name]) return `missing input ${need.name}`;

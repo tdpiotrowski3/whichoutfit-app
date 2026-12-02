@@ -187,7 +187,7 @@ export function chooseScript(sc: ScriptCase, review: Review | undefined): Chosen
 // --- delivery direction -----------------------------------------------------------
 
 /** Keys the engine tucks into social_ideas.inputs (jsonb) beside the flow's real inputs. Never sent to the Mac as inputs. */
-export const META = { direction: "_direction", pillar: "_pillar", series: "_series", episode: "_episode", hook: "_hook", slot: "_slot", score: "_score", shotQuality: "_shot_quality" } as const;
+export const META = { direction: "_direction", pillar: "_pillar", series: "_series", episode: "_episode", hook: "_hook", slot: "_slot", score: "_score", shotQuality: "_shot_quality", filmNotes: "_film_notes" } as const;
 
 /**
  * Generated live-action shots the Mac worker cuts around the real app footage
