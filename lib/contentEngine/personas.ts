@@ -108,11 +108,32 @@ function holiday(pieces: [slot: string, name: string, category: Category, colorN
   return pieces.map(([slot, name, category, colorName, fabric]) => item(`h-${slot}`, name, category, colorName, [...tags, name.split(" ").slice(-1)[0].toLowerCase()], resale, fabric));
 }
 
+/** Occasion tags, so the app's search and the stylist see what each added piece is for. */
+const OCC = {
+  wedding: ["wedding guest", "cocktail", "semi-formal", "event", "dressy"],
+  formal: ["formal", "black tie", "gala", "evening", "event", "funeral"],
+  daytime: ["daytime event", "baby shower", "graduation", "brunch", "garden party", "spring", "summer"],
+  work: ["work", "office", "job interview", "business casual", "meeting"],
+  rain: ["rain", "rainy day", "waterproof", "wet weather"],
+  hike: ["hiking", "outdoor", "trail", "camping", "active"],
+  evening: ["evening", "wedding guest", "formal", "night out"],
+};
+
+/**
+ * The occasions every closet must cover so no request films on the wrong clothes
+ * (2026-12-02, Tyler: "make sure the closets are fully comprehensive"): wedding
+ * guest, formal/black tie, daytime events, work and interviews, rain, hiking.
+ * Slots are "o-" prefixed; leave a piece out where the closet already has one.
+ */
+function occasions(pieces: [slot: string, name: string, category: Category, colorName: string, fabric: string, tags: string[]][], resale: WardrobeItem["resaleCategory"]): WardrobeItem[] {
+  return pieces.map(([slot, name, category, colorName, fabric, tags]) => item(`o-${slot}`, name, category, colorName, [...new Set(tags)], resale, fabric));
+}
+
 export const PERSONAS: Persona[] = [
   {
     key: "original",
     label: "Original",
-    describe: "The closet every earlier clip used: denim, orange smocked tops, wide-leg trousers, a red satchel. Casual and feminine-leaning. Also stocked for winter and trips: a long puffer, chunky knits, shearling boots, a red ski jacket and white ski pants, an orange ruffle bikini and crochet cover-up, a black sequin mini dress for nights out, leggings and a sports bra, pajamas. For holiday dinners: a burgundy velvet midi dress, a red Fair Isle sweater, black velvet wide-leg pants, heeled ankle boots, gold earrings.",
+    describe: "The closet every earlier clip used: denim, orange smocked tops, wide-leg trousers, a red satchel. Casual and feminine-leaning. Also stocked for winter and trips: a long puffer, chunky knits, shearling boots, a red ski jacket and white ski pants, an orange ruffle bikini and crochet cover-up, a black sequin mini dress for nights out, leggings and a sports bra, pajamas. For holiday dinners: a burgundy velvet midi dress, a red Fair Isle sweater, black velvet wide-leg pants, heeled ankle boots, gold earrings. Also covers wedding guest, formal, work, rain and hiking (a floral satin midi, a black one-shoulder gown, a tailored blazer and silk blouse, nude pumps, a yellow raincoat and rain boots, hiking boots and a fleece).",
     // The core of this closet was built through the app (it is the App Store
     // reviewer account). These add-ons were seeded on 2026-11-08 so it can
     // film winter, ski-trip, beach-weekend and night-out clips too.
@@ -145,13 +166,25 @@ export const PERSONAS: Persona[] = [
         ["boots", "Black Pointed Heeled Ankle Boots", "Shoes", "Black", "Leather"],
         ["earrings", "Gold Statement Drop Earrings", "Accessory", "Gold", "Metal"],
       ], "Women's"),
+      ...occasions([
+        ["floral", "Floral Satin Midi Dress", "Dress", "Pink", "Satin", ["midi dress", "floral", ...OCC.wedding, ...OCC.daytime]],
+        ["gown", "Black One-Shoulder Maxi Gown", "Dress", "Black", "Crepe", ["gown", "maxi dress", ...OCC.formal]],
+        ["blazer", "Black Tailored Blazer", "Outerwear", "Black", "Wool", ["blazer", "tailored", ...OCC.work]],
+        ["blouse", "White Silk Button Blouse", "Top", "White", "Silk", ["blouse", "silk", ...OCC.work]],
+        ["pumps", "Nude Block-Heel Pumps", "Shoes", "Nude", "Leather", ["pumps", "heels", ...OCC.work, ...OCC.wedding]],
+        ["clutch", "Gold Evening Clutch", "Accessory", "Gold", "Metallic", ["clutch", "bag", ...OCC.evening]],
+        ["raincoat", "Yellow Hooded Raincoat", "Outerwear", "Yellow", "PVC", ["raincoat", "rain jacket", ...OCC.rain]],
+        ["rainboots", "Black Rubber Rain Boots", "Shoes", "Black", "Rubber", ["rain boots", "wellies", ...OCC.rain]],
+        ["hikeboots", "Tan Waterproof Hiking Boots", "Shoes", "Tan", "Leather", ["hiking boots", ...OCC.hike]],
+        ["fleece", "Grey Fleece Half-Zip Pullover", "Top", "Grey", "Fleece", ["fleece", "half-zip", ...OCC.hike, "layering"]],
+      ], "Women's"),
       item("pajamas", "Blue Striped Cotton Pajama Set", "Top", "Blue", ["pajamas", "sleepwear", "lounge", "sleep"], "Women's", "Cotton"),
     ],
   },
   {
     key: "menswear",
     label: "Menswear (a copy of the owner's real closet)",
-    describe: "A real, lived-in menswear closet of 250+ pieces: tees, henleys, button-ups, chinos, jeans, performance pants, sweatshirts, loafers, lots of athletic gear and swim shorts, linen. Plus winter add-ons: a navy wool overcoat, a down puffer, a ski jacket and pants, base layers, beanie and gloves, winter boots, a black camp-collar shirt and suede loafers for nights out, flannel pajamas. For holiday dinners: a burgundy velvet blazer, a green merino quarter-zip, a Fair Isle sweater, grey flannel trousers, Chelsea boots. Suits work, dates, weddings, travel, ski trips, beach weekends.",
+    describe: "A real, lived-in menswear closet of 250+ pieces: tees, henleys, button-ups, chinos, jeans, performance pants, sweatshirts, loafers, lots of athletic gear and swim shorts, linen. Plus winter add-ons: a navy wool overcoat, a down puffer, a ski jacket and pants, base layers, beanie and gloves, winter boots, a black camp-collar shirt and suede loafers for nights out, flannel pajamas. For holiday dinners: a burgundy velvet blazer, a green merino quarter-zip, a Fair Isle sweater, grey flannel trousers, Chelsea boots. Formal: a grey three-piece suit, a navy suit, a bow tie and a silk tie. Rain: an olive raincoat; hiking boots. Suits work, dates, weddings, travel, ski trips, beach weekends.",
     // Add-ons seeded ON TOP of the copy (2026-11-08): the owner's closet has
     // swim, athletic and linen but no real winter coat, ski gear or sleepwear.
     // A re-clone keeps these (cloneCloset never removes a seeded slot).
@@ -181,6 +214,11 @@ export const PERSONAS: Persona[] = [
         ["trousers", "Grey Flannel Pleated Trousers", "Bottom", "Grey", "Wool"],
         ["boots", "Dark Brown Leather Chelsea Boots", "Shoes", "Brown", "Leather"],
       ], "Men's"),
+      ...occasions([
+        ["suit", "Navy Two-Piece Suit", "Outerwear", "Navy", "Wool", ["suit", "tailored", ...OCC.work, ...OCC.wedding, ...OCC.formal]],
+        ["tie", "Navy Silk Tie", "Accessory", "Navy", "Silk", ["tie", ...OCC.work, ...OCC.wedding]],
+        ["hikeboots", "Brown Leather Hiking Boots", "Shoes", "Brown", "Leather", ["hiking boots", ...OCC.hike]],
+      ], "Men's"),
       item("pajamas", "Navy Plaid Flannel Pajama Pants", "Bottom", "Navy", ["pajamas", "sleepwear", "lounge", "sleep", "flannel"], "Men's", "Cotton"),
     ],
     cloneFrom: "owner",
@@ -196,7 +234,7 @@ export const PERSONAS: Persona[] = [
   {
     key: "streetwear",
     label: "Streetwear",
-    describe: "Gender-neutral streetwear: oversized hoodies, cargos, a varsity jacket, chunky sneakers. Also stocked for winter and trips: a long down parka, sherpa fleece, combat boots, a snowboard jacket and baggy snow pants, goggles and mittens, board shorts and slides, a mesh top and faux leather pants for nights out, training gear, pajamas. For holiday dinners: a black velvet track jacket, a red Fair Isle sweater, pleated wide trousers, chunky loafers. Suits concerts, campus, nights out, casual weekends, snowboard trips, beach weekends.",
+    describe: "Gender-neutral streetwear: oversized hoodies, cargos, a varsity jacket, chunky sneakers. Also stocked for winter and trips: a long down parka, sherpa fleece, combat boots, a snowboard jacket and baggy snow pants, goggles and mittens, board shorts and slides, a mesh top and faux leather pants for nights out, training gear, pajamas. For holiday dinners: a black velvet track jacket, a red Fair Isle sweater, pleated wide trousers, chunky loafers. Dressed up: an oversized suit blazer and wide suit trousers, a white oxford, derby shoes, a black slip midi dress. Rain and trail: an olive rain shell, hiking boots and pants. Suits concerts, campus, nights out, casual weekends, snowboard trips, beach weekends.",
     wardrobe: [
       item("hoodie", "Oversized Black Hoodie", "Top", "Black", ["hoodie", "oversized", "streetwear", "casual", "fall", "winter"], "Unisex", "Cotton"),
       item("graphic", "Cream Boxy Graphic T-Shirt", "Top", "Cream", ["graphic tee", "boxy", "streetwear", "casual", "summer"], "Unisex", "Cotton"),
@@ -235,13 +273,23 @@ export const PERSONAS: Persona[] = [
         ["trousers", "Black Pleated Wide-Leg Trousers", "Bottom", "Black", "Wool"],
         ["loafers", "Black Chunky Leather Loafers", "Shoes", "Black", "Leather"],
       ], "Unisex"),
+      ...occasions([
+        ["blazer", "Black Oversized Suit Blazer", "Outerwear", "Black", "Wool", ["blazer", "oversized", ...OCC.work, ...OCC.wedding, ...OCC.formal]],
+        ["suittrousers", "Black Wide Suit Trousers", "Bottom", "Black", "Wool", ["trousers", "wide leg", ...OCC.work, ...OCC.wedding, ...OCC.formal]],
+        ["oxford", "White Oxford Button-Down Shirt", "Top", "White", "Cotton", ["button-down", "oxford", ...OCC.work, ...OCC.wedding]],
+        ["derbies", "Black Leather Derby Shoes", "Shoes", "Black", "Leather", ["derby shoes", ...OCC.work, ...OCC.formal]],
+        ["sundress", "Washed Black Slip Midi Dress", "Dress", "Black", "Satin", ["slip dress", "midi dress", ...OCC.wedding, ...OCC.daytime]],
+        ["rainshell", "Olive Hooded Rain Shell", "Outerwear", "Olive", "Nylon", ["rain jacket", "shell", ...OCC.rain, ...OCC.hike]],
+        ["hikeboots", "Brown Suede Hiking Boots", "Shoes", "Brown", "Suede", ["hiking boots", ...OCC.hike, ...OCC.rain]],
+        ["hikepants", "Tan Nylon Hiking Pants", "Bottom", "Tan", "Nylon", ["hiking pants", "utility", ...OCC.hike]],
+      ], "Unisex"),
       item("pajamas", "Grey Waffle-Knit Pajama Set", "Top", "Grey", ["pajamas", "sleepwear", "lounge", "sleep"], "Unisex", "Cotton"),
     ],
   },
   {
     key: "minimal",
     label: "Minimal neutrals",
-    describe: "A small, androgynous capsule in black, cream and camel: turtlenecks, wide trousers, a long coat. Also stocked for winter and trips: a long down puffer, ivory cable knit, a cream ski jacket and slim black ski pants, merino base layer, swim shorts with a linen camp shirt and sandals, a black silk shirt and loafers for dinners out, training gear, pajamas. For holiday dinners: a deep green velvet blazer, a burgundy cashmere sweater, a black velvet slip dress, satin wide-leg trousers, heeled ankle boots, gold hoops. Suits galleries, travel, dinners, work, ski trips, warm-weather escapes.",
+    describe: "A small, androgynous capsule in black, cream and camel: turtlenecks, wide trousers, a long coat. Also stocked for winter and trips: a long down puffer, ivory cable knit, a cream ski jacket and slim black ski pants, merino base layer, swim shorts with a linen camp shirt and sandals, a black silk shirt and loafers for dinners out, training gear, pajamas. For holiday dinners: a deep green velvet blazer, a burgundy cashmere sweater, a black velvet slip dress, satin wide-leg trousers, heeled ankle boots, gold hoops. Also covers work, weddings, formal, rain and hiking (a relaxed black blazer, a satin tuxedo blazer, a black satin column maxi, a sage silk midi slip dress, a mini clutch, a black rain shell and rain boots, hiking boots and a fleece). Suits galleries, travel, dinners, work, ski trips, warm-weather escapes.",
     wardrobe: [
       item("turtleneck", "Black Fine-Knit Turtleneck", "Top", "Black", ["turtleneck", "fine knit", "minimal", "smart casual", "fall", "winter"], "Unisex", "Wool"),
       item("whitetee", "Heavyweight White T-Shirt", "Top", "White", ["t-shirt", "heavyweight", "minimal", "everyday", "basic"], "Unisex", "Cotton"),
@@ -281,13 +329,24 @@ export const PERSONAS: Persona[] = [
         ["boots", "Black Heeled Leather Ankle Boots", "Shoes", "Black", "Leather"],
         ["earrings", "Gold Hoop Earrings", "Accessory", "Gold", "Metal"],
       ], "Unisex"),
+      ...occasions([
+        ["blazer", "Black Relaxed Wool Blazer", "Outerwear", "Black", "Wool", ["blazer", "relaxed", "minimal", ...OCC.work, ...OCC.wedding]],
+        ["tux", "Black Satin Tuxedo Blazer", "Outerwear", "Black", "Satin", ["tuxedo", "blazer", ...OCC.formal]],
+        ["column", "Black Satin Column Maxi Dress", "Dress", "Black", "Satin", ["maxi dress", "column", ...OCC.formal]],
+        ["midi", "Sage Silk Midi Slip Dress", "Dress", "Sage", "Silk", ["slip dress", "midi dress", ...OCC.wedding, ...OCC.daytime]],
+        ["clutch", "Black Leather Mini Clutch", "Accessory", "Black", "Leather", ["clutch", "bag", ...OCC.evening]],
+        ["rainshell", "Black Hooded Rain Shell", "Outerwear", "Black", "Nylon", ["rain jacket", "shell", ...OCC.rain, ...OCC.hike]],
+        ["rainboots", "Black Rubber Chelsea Rain Boots", "Shoes", "Black", "Rubber", ["rain boots", ...OCC.rain]],
+        ["hikeboots", "Grey Waterproof Hiking Boots", "Shoes", "Grey", "Nylon", ["hiking boots", ...OCC.hike]],
+        ["fleece", "Charcoal Fleece Half-Zip Pullover", "Top", "Charcoal", "Fleece", ["fleece", "half-zip", ...OCC.hike, "layering"]],
+      ], "Unisex"),
       item("pajamas", "Cream Cotton Pajama Set", "Top", "Cream", ["pajamas", "sleepwear", "lounge", "sleep"], "Unisex", "Cotton"),
     ],
   },
   {
     key: "polished",
     label: "Polished workwear",
-    describe: "Polished, feminine-leaning workwear: a tailored blazer, silk blouse, midi skirt, wrap dress, block heels. Also stocked for winter and trips: a long down puffer, cashmere crewneck, knee-high boots, a white belted ski jacket with black flared ski pants and faux-fur snow boots, a black bikini, linen cover-up and straw tote, a satin slip dress with gold heels for nights out, leggings and a sports bra, satin pajamas. For holiday dinners: a red velvet wrap dress, a black velvet blazer, a cream cable turtleneck, a tartan midi skirt, velvet pumps, pearl earrings. Suits the office, interviews, events, dinners, ski trips, beach weekends.",
+    describe: "Polished, feminine-leaning workwear: a tailored blazer, silk blouse, midi skirt, wrap dress, block heels. Also stocked for winter and trips: a long down puffer, cashmere crewneck, knee-high boots, a white belted ski jacket with black flared ski pants and faux-fur snow boots, a black bikini, linen cover-up and straw tote, a satin slip dress with gold heels for nights out, leggings and a sports bra, satin pajamas. For holiday dinners: a red velvet wrap dress, a black velvet blazer, a cream cable turtleneck, a tartan midi skirt, velvet pumps, pearl earrings. Also covers formal, daytime events, rain and hiking (a navy satin gown, a blush floral chiffon midi, a gold clutch, rain boots and jacket, hiking boots and a fleece). Suits the office, interviews, events, dinners, ski trips, beach weekends.",
     wardrobe: [
       item("blouse", "Ivory Silk Button Blouse", "Top", "Ivory", ["blouse", "silk", "work", "smart casual", "classic"], "Women's", "Silk"),
       item("knit", "Camel Ribbed Knit Top", "Top", "Camel", ["knit", "ribbed", "fitted", "work", "fall"], "Women's", "Viscose"),
@@ -331,6 +390,15 @@ export const PERSONAS: Persona[] = [
         ["skirt", "Green Tartan Wool Midi Skirt", "Bottom", "Green", "Wool"],
         ["pumps", "Black Velvet Pointed Pumps", "Shoes", "Black", "Velvet"],
         ["earrings", "Pearl Drop Earrings", "Accessory", "White", "Pearl"],
+      ], "Women's"),
+      ...occasions([
+        ["gown", "Navy Satin Floor-Length Gown", "Dress", "Navy", "Satin", ["gown", "maxi dress", ...OCC.formal]],
+        ["chiffon", "Blush Floral Chiffon Midi Dress", "Dress", "Blush", "Chiffon", ["midi dress", "floral", ...OCC.wedding, ...OCC.daytime]],
+        ["clutch", "Gold Evening Clutch", "Accessory", "Gold", "Metallic", ["clutch", "bag", ...OCC.evening]],
+        ["rainboots", "Black Wellington Rain Boots", "Shoes", "Black", "Rubber", ["rain boots", "wellies", ...OCC.rain]],
+        ["raincoat", "Navy Hooded Rain Jacket", "Outerwear", "Navy", "Nylon", ["rain jacket", ...OCC.rain, ...OCC.hike]],
+        ["hikeboots", "Tan Leather Hiking Boots", "Shoes", "Tan", "Leather", ["hiking boots", ...OCC.hike]],
+        ["fleece", "Navy Fleece Half-Zip Pullover", "Top", "Navy", "Fleece", ["fleece", "half-zip", ...OCC.hike, "layering"]],
       ], "Women's"),
       item("pajamas", "Blush Satin Pajama Set", "Top", "Blush", ["pajamas", "sleepwear", "lounge", "sleep"], "Women's", "Satin"),
     ],
