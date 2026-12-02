@@ -207,6 +207,12 @@ const FILMED: [stem: string, flow: string, closet?: string][] = [
   ["14_see_it_on", "try_on_social", "menswear"],
 ];
 
+// What a fresh take shows when it differs from the old master's description.
+const FILM_SHOWS: Record<string, string> = {
+  "12_scan_item": "A photo of a coat on a store rack scanned: the app checks it against the closet (it may find a near-duplicate, or none) and then shows ways to wear it with pieces already owned.",
+  "14_see_it_on": "Today's outfit from the closet, then the same outfit rendered on a studio mannequin.",
+};
+
 const films: Template[] = FILMED.map(([stem, flow, closet]) => ({
   key: `film:${FOOTAGE[stem].feature}`,
   kind: "flow",
@@ -216,7 +222,7 @@ const films: Template[] = FILMED.map(([stem, flow, closet]) => ({
   closet: closet ?? "original",
   inputs: [],
   beats: liveBeats(FOOTAGE[stem].beats),
-  shows: `${RECUT_SHOWS[stem] ?? stem} Filmed fresh on the current app, so any score, price, number or named piece will differ.`,
+  shows: `${FILM_SHOWS[stem] ?? RECUT_SHOWS[stem] ?? stem} Filmed fresh on the current app, so any score, price, number or named piece will differ.`,
 }));
 
 /** What the planner, the agent and the Studio offer: live flows only. Recuts are pre-2.2 footage (retired 2026-11-16). */
