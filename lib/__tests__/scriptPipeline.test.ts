@@ -108,11 +108,16 @@ describe("what the Mac gets", () => {
     expect(job.voice).toBe("Schedar");
     expect(job.closet).toBe("menswear");
     expect(job.voiceover).toHaveLength(job.job.beats.length);
-    expect(job.meta).toEqual({ pillar: "trips", series: null, episode: null, hook: "stakes", slot: "2026-11-16:4", shot_quality: "auto", film_notes: null });
+    expect(job.meta).toEqual({ pillar: "trips", series: null, episode: null, hook: "stakes", slot: "2026-11-16:4", shot_quality: "auto", film_notes: null, dept: null });
     // filming notes reach the Mac, and never as a flow input typed into the app
     const noted = toJob(row({ city: "Aspen, CO", _film_notes: "  Stock the closet with ski gear.  " }), t);
     expect(noted.meta.film_notes).toBe("Stock the closet with ski gear.");
     expect(noted.inputs).not.toHaveProperty("_film_notes");
+    // per-idea narrator and shop department; anything unknown falls back
+    const over = toJob(row({ city: "Aspen, CO", _voice: "Schedar", _dept: "mens" }), t);
+    expect(over.voice).toBe("Schedar");
+    expect(over.meta.dept).toBe("mens");
+    expect(toJob(row({ city: "Aspen, CO", _voice: "Nobody", _dept: "kids" }), t).meta.dept).toBeNull();
     // the Content Studio's per-idea shot setting reaches the Mac; anything unknown falls back to auto
     expect(toJob(row({ city: "Aspen, CO", _shot_quality: "none" }), t).meta.shot_quality).toBe("none");
     expect(toJob(row({ city: "Aspen, CO", _shot_quality: "veo" }), t).meta.shot_quality).toBe("auto");   // Veo is off
