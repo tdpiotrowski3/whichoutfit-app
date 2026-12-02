@@ -6,7 +6,7 @@ import { sendAdminAlert } from "@/lib/alert";
 import { generateJson, llmProvider } from "./llm";
 import { ALL_TEMPLATES, TEMPLATES, getTemplate, CTA_LINE, type Template } from "./templates";
 import { launchSteer, needsReview, featureOf, type IdeaFields } from "./rules";
-import { PERSONAS, voiceFor } from "./personas";
+import { PERSONAS, VOICES, voiceFor } from "./personas";
 import { seededSlots, closetSize } from "./personaAccounts";
 import { nextSlots, runwayDays, slotsToFill, RUNWAY_DAYS } from "./schedule";
 import { baseClip, clipScores, loadPosts, type ClipScore, type PostRow } from "./performance";
@@ -435,7 +435,7 @@ export type EngineJob = Omit<IdeaRow, "inputs"> & {
   /** The spoken end-card line, voiced in the same take as the script. */
   cta: string;
   /** What the clip is testing, for logs; the renderer can ignore it. */
-  meta: { pillar: string | null; series: string | null; episode: string | null; hook: string | null; slot: string | null; shot_quality: ShotQuality; allow_veo?: boolean; film_notes: string | null };
+  meta: { pillar: string | null; series: string | null; episode: string | null; hook: string | null; slot: string | null; shot_quality: ShotQuality; allow_veo?: boolean; film_notes: string | null; dept: string | null };
 };
 
 /**
@@ -465,9 +465,10 @@ export function toJob(i: IdeaRow, t: Template): EngineJob {
     ...i,
     inputs: flowInputs(m),
     job: t,
-    voice: voiceFor(i.closet),
+    // Per-idea overrides (2026-12-02): a narrator other than the closet's, and the shop department to film with.
+    voice: (VOICES as readonly string[]).includes(m[META.voice] ?? "") ? m[META.voice]! : voiceFor(i.closet),
     direction: directionFor(m, "whichoutfit"),
     cta: CTA_LINE,
-    meta: { pillar: m[META.pillar] ?? null, series: m[META.series] ?? null, episode: m[META.episode] ?? null, hook: m[META.hook] ?? null, slot: m[META.slot] ?? null, shot_quality: shotQuality(m[META.shotQuality]), film_notes: m[META.filmNotes]?.trim() || null },
+    meta: { pillar: m[META.pillar] ?? null, series: m[META.series] ?? null, episode: m[META.episode] ?? null, hook: m[META.hook] ?? null, slot: m[META.slot] ?? null, shot_quality: shotQuality(m[META.shotQuality]), film_notes: m[META.filmNotes]?.trim() || null, dept: ["mens", "womens", "both"].includes(m[META.dept] ?? "") ? m[META.dept]! : null },
   };
 }
