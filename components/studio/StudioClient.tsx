@@ -162,6 +162,18 @@ export function IdeaReview({ idea, template, closets }: { idea: EditableIdea; te
         </select>
       </label>
 
+      <label className="block space-y-1 text-xs font-medium text-[var(--wo-muted)]">
+        <span>Filming notes (what the closet, the app footage and the generated shots should show)</span>
+        <textarea
+          value={inputs[META.filmNotes] ?? ""}
+          rows={3}
+          maxLength={600}
+          placeholder="e.g. Load the closet with dressy holiday dinner pieces; the generated shot is a family dinner table."
+          onChange={(e) => setInputs({ ...inputs, [META.filmNotes]: e.target.value })}
+          className={field}
+        />
+      </label>
+
       <div className="space-y-2">
         <div className="text-xs font-medium uppercase tracking-wide text-[var(--wo-muted)]">Narration, line by line</div>
         {lines.map((l, i) => (

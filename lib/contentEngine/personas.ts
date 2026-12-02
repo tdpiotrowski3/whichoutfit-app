@@ -98,11 +98,21 @@ function winterTrips(
   return out;
 }
 
+/**
+ * Holiday dinners and parties (2026-12-02, Tyler: the closets had nothing fit
+ * for a family holiday dinner, so the app's picks looked wrong on camera).
+ * Slots are "h-" prefixed; each closet gets them in its own style.
+ */
+function holiday(pieces: [slot: string, name: string, category: Category, colorName: string, fabric: string][], resale: WardrobeItem["resaleCategory"]): WardrobeItem[] {
+  const tags = ["holiday", "christmas", "holiday party", "family dinner", "dinner", "festive", "dressy", "evening"];
+  return pieces.map(([slot, name, category, colorName, fabric]) => item(`h-${slot}`, name, category, colorName, [...tags, name.split(" ").slice(-1)[0].toLowerCase()], resale, fabric));
+}
+
 export const PERSONAS: Persona[] = [
   {
     key: "original",
     label: "Original",
-    describe: "The closet every earlier clip used: denim, orange smocked tops, wide-leg trousers, a red satchel. Casual and feminine-leaning. Also stocked for winter and trips: a long puffer, chunky knits, shearling boots, a red ski jacket and white ski pants, an orange ruffle bikini and crochet cover-up, a black sequin mini dress for nights out, leggings and a sports bra, pajamas.",
+    describe: "The closet every earlier clip used: denim, orange smocked tops, wide-leg trousers, a red satchel. Casual and feminine-leaning. Also stocked for winter and trips: a long puffer, chunky knits, shearling boots, a red ski jacket and white ski pants, an orange ruffle bikini and crochet cover-up, a black sequin mini dress for nights out, leggings and a sports bra, pajamas. For holiday dinners: a burgundy velvet midi dress, a red Fair Isle sweater, black velvet wide-leg pants, heeled ankle boots, gold earrings.",
     // The core of this closet was built through the app (it is the App Store
     // reviewer account). These add-ons were seeded on 2026-11-08 so it can
     // film winter, ski-trip, beach-weekend and night-out clips too.
@@ -128,13 +138,20 @@ export const PERSONAS: Persona[] = [
       item("leggings", "Black Flare Leggings", "Bottom", "Black", ["leggings", "flare", "activewear", "workout", "yoga", "athletic"], "Women's", "Nylon"),
       item("sportsbra", "White Ribbed Sports Bra", "Top", "White", ["sports bra", "activewear", "workout", "gym", "athletic"], "Women's", "Nylon"),
       item("trainers", "White and Grey Training Sneakers", "Shoes", "White", ["sneakers", "training", "athletic", "workout", "gym"], "Women's", "Mesh"),
+      ...holiday([
+        ["dress", "Burgundy Velvet Midi Dress", "Dress", "Burgundy", "Velvet"],
+        ["sweater", "Red Fair Isle Knit Sweater", "Top", "Red", "Wool"],
+        ["pants", "Black Velvet Wide-Leg Pants", "Bottom", "Black", "Velvet"],
+        ["boots", "Black Pointed Heeled Ankle Boots", "Shoes", "Black", "Leather"],
+        ["earrings", "Gold Statement Drop Earrings", "Accessory", "Gold", "Metal"],
+      ], "Women's"),
       item("pajamas", "Blue Striped Cotton Pajama Set", "Top", "Blue", ["pajamas", "sleepwear", "lounge", "sleep"], "Women's", "Cotton"),
     ],
   },
   {
     key: "menswear",
     label: "Menswear (a copy of the owner's real closet)",
-    describe: "A real, lived-in menswear closet of 250+ pieces: tees, henleys, button-ups, chinos, jeans, performance pants, sweatshirts, loafers, lots of athletic gear and swim shorts, linen. Plus winter add-ons: a navy wool overcoat, a down puffer, a ski jacket and pants, base layers, beanie and gloves, winter boots, a black camp-collar shirt and suede loafers for nights out, flannel pajamas. Suits work, dates, weddings, travel, ski trips, beach weekends.",
+    describe: "A real, lived-in menswear closet of 250+ pieces: tees, henleys, button-ups, chinos, jeans, performance pants, sweatshirts, loafers, lots of athletic gear and swim shorts, linen. Plus winter add-ons: a navy wool overcoat, a down puffer, a ski jacket and pants, base layers, beanie and gloves, winter boots, a black camp-collar shirt and suede loafers for nights out, flannel pajamas. For holiday dinners: a burgundy velvet blazer, a green merino quarter-zip, a Fair Isle sweater, grey flannel trousers, Chelsea boots. Suits work, dates, weddings, travel, ski trips, beach weekends.",
     // Add-ons seeded ON TOP of the copy (2026-11-08): the owner's closet has
     // swim, athletic and linen but no real winter coat, ski gear or sleepwear.
     // A re-clone keeps these (cloneCloset never removes a seeded slot).
@@ -157,6 +174,13 @@ export const PERSONAS: Persona[] = [
       item("campshirt", "Black Camp-Collar Shirt", "Top", "Black", ["camp collar", "button-up", "night out", "date night", "evening", "smart casual"], "Men's", "Viscose"),
       item("trousers", "Charcoal Slim Wool Trousers", "Bottom", "Charcoal", ["trousers", "slim", "night out", "dinner", "smart casual", "dressy"], "Men's", "Wool"),
       item("loafers", "Brown Suede Penny Loafers", "Shoes", "Brown", ["loafers", "suede", "night out", "dinner", "smart casual"], "Men's", "Suede"),
+      ...holiday([
+        ["blazer", "Burgundy Velvet Blazer", "Outerwear", "Burgundy", "Velvet"],
+        ["quarterzip", "Forest Green Merino Quarter-Zip", "Top", "Green", "Merino Wool"],
+        ["fairisle", "Cream Fair Isle Crewneck Sweater", "Top", "Cream", "Wool"],
+        ["trousers", "Grey Flannel Pleated Trousers", "Bottom", "Grey", "Wool"],
+        ["boots", "Dark Brown Leather Chelsea Boots", "Shoes", "Brown", "Leather"],
+      ], "Men's"),
       item("pajamas", "Navy Plaid Flannel Pajama Pants", "Bottom", "Navy", ["pajamas", "sleepwear", "lounge", "sleep", "flannel"], "Men's", "Cotton"),
     ],
     cloneFrom: "owner",
@@ -172,7 +196,7 @@ export const PERSONAS: Persona[] = [
   {
     key: "streetwear",
     label: "Streetwear",
-    describe: "Gender-neutral streetwear: oversized hoodies, cargos, a varsity jacket, chunky sneakers. Also stocked for winter and trips: a long down parka, sherpa fleece, combat boots, a snowboard jacket and baggy snow pants, goggles and mittens, board shorts and slides, a mesh top and faux leather pants for nights out, training gear, pajamas. Suits concerts, campus, nights out, casual weekends, snowboard trips, beach weekends.",
+    describe: "Gender-neutral streetwear: oversized hoodies, cargos, a varsity jacket, chunky sneakers. Also stocked for winter and trips: a long down parka, sherpa fleece, combat boots, a snowboard jacket and baggy snow pants, goggles and mittens, board shorts and slides, a mesh top and faux leather pants for nights out, training gear, pajamas. For holiday dinners: a black velvet track jacket, a red Fair Isle sweater, pleated wide trousers, chunky loafers. Suits concerts, campus, nights out, casual weekends, snowboard trips, beach weekends.",
     wardrobe: [
       item("hoodie", "Oversized Black Hoodie", "Top", "Black", ["hoodie", "oversized", "streetwear", "casual", "fall", "winter"], "Unisex", "Cotton"),
       item("graphic", "Cream Boxy Graphic T-Shirt", "Top", "Cream", ["graphic tee", "boxy", "streetwear", "casual", "summer"], "Unisex", "Cotton"),
@@ -205,13 +229,19 @@ export const PERSONAS: Persona[] = [
       item("trainingtee", "Grey Performance Training Tee", "Top", "Grey", ["training tee", "performance", "activewear", "workout", "gym", "athletic"], "Unisex", "Polyester"),
       item("trainingshorts", "Black Nylon Training Shorts", "Bottom", "Black", ["training shorts", "activewear", "workout", "gym", "athletic", "running"], "Unisex", "Nylon"),
       item("runners", "Black and Volt Running Shoes", "Shoes", "Black", ["running shoes", "sneakers", "athletic", "workout", "gym"], "Unisex", "Mesh"),
+      ...holiday([
+        ["jacket", "Black Velvet Track Jacket", "Outerwear", "Black", "Velvet"],
+        ["sweater", "Red Fair Isle Crewneck Sweater", "Top", "Red", "Wool"],
+        ["trousers", "Black Pleated Wide-Leg Trousers", "Bottom", "Black", "Wool"],
+        ["loafers", "Black Chunky Leather Loafers", "Shoes", "Black", "Leather"],
+      ], "Unisex"),
       item("pajamas", "Grey Waffle-Knit Pajama Set", "Top", "Grey", ["pajamas", "sleepwear", "lounge", "sleep"], "Unisex", "Cotton"),
     ],
   },
   {
     key: "minimal",
     label: "Minimal neutrals",
-    describe: "A small, androgynous capsule in black, cream and camel: turtlenecks, wide trousers, a long coat. Also stocked for winter and trips: a long down puffer, ivory cable knit, a cream ski jacket and slim black ski pants, merino base layer, swim shorts with a linen camp shirt and sandals, a black silk shirt and loafers for dinners out, training gear, pajamas. Suits galleries, travel, dinners, work, ski trips, warm-weather escapes.",
+    describe: "A small, androgynous capsule in black, cream and camel: turtlenecks, wide trousers, a long coat. Also stocked for winter and trips: a long down puffer, ivory cable knit, a cream ski jacket and slim black ski pants, merino base layer, swim shorts with a linen camp shirt and sandals, a black silk shirt and loafers for dinners out, training gear, pajamas. For holiday dinners: a deep green velvet blazer, a burgundy cashmere sweater, a black velvet slip dress, satin wide-leg trousers, heeled ankle boots, gold hoops. Suits galleries, travel, dinners, work, ski trips, warm-weather escapes.",
     wardrobe: [
       item("turtleneck", "Black Fine-Knit Turtleneck", "Top", "Black", ["turtleneck", "fine knit", "minimal", "smart casual", "fall", "winter"], "Unisex", "Wool"),
       item("whitetee", "Heavyweight White T-Shirt", "Top", "White", ["t-shirt", "heavyweight", "minimal", "everyday", "basic"], "Unisex", "Cotton"),
@@ -243,13 +273,21 @@ export const PERSONAS: Persona[] = [
       item("seamless", "Black Seamless Training Top", "Top", "Black", ["training top", "seamless", "activewear", "workout", "gym", "athletic"], "Unisex", "Nylon"),
       item("joggers", "Charcoal Tapered Training Joggers", "Bottom", "Charcoal", ["joggers", "activewear", "workout", "gym", "athletic"], "Unisex", "Polyester"),
       item("trainers", "White Minimal Trainers", "Shoes", "White", ["trainers", "sneakers", "athletic", "workout", "gym", "minimal"], "Unisex", "Mesh"),
+      ...holiday([
+        ["blazer", "Deep Green Velvet Blazer", "Outerwear", "Green", "Velvet"],
+        ["sweater", "Burgundy Cashmere Crewneck Sweater", "Top", "Burgundy", "Cashmere"],
+        ["dress", "Black Velvet Slip Midi Dress", "Dress", "Black", "Velvet"],
+        ["trousers", "Black Satin Wide-Leg Trousers", "Bottom", "Black", "Satin"],
+        ["boots", "Black Heeled Leather Ankle Boots", "Shoes", "Black", "Leather"],
+        ["earrings", "Gold Hoop Earrings", "Accessory", "Gold", "Metal"],
+      ], "Unisex"),
       item("pajamas", "Cream Cotton Pajama Set", "Top", "Cream", ["pajamas", "sleepwear", "lounge", "sleep"], "Unisex", "Cotton"),
     ],
   },
   {
     key: "polished",
     label: "Polished workwear",
-    describe: "Polished, feminine-leaning workwear: a tailored blazer, silk blouse, midi skirt, wrap dress, block heels. Also stocked for winter and trips: a long down puffer, cashmere crewneck, knee-high boots, a white belted ski jacket with black flared ski pants and faux-fur snow boots, a black bikini, linen cover-up and straw tote, a satin slip dress with gold heels for nights out, leggings and a sports bra, satin pajamas. Suits the office, interviews, events, dinners, ski trips, beach weekends.",
+    describe: "Polished, feminine-leaning workwear: a tailored blazer, silk blouse, midi skirt, wrap dress, block heels. Also stocked for winter and trips: a long down puffer, cashmere crewneck, knee-high boots, a white belted ski jacket with black flared ski pants and faux-fur snow boots, a black bikini, linen cover-up and straw tote, a satin slip dress with gold heels for nights out, leggings and a sports bra, satin pajamas. For holiday dinners: a red velvet wrap dress, a black velvet blazer, a cream cable turtleneck, a tartan midi skirt, velvet pumps, pearl earrings. Suits the office, interviews, events, dinners, ski trips, beach weekends.",
     wardrobe: [
       item("blouse", "Ivory Silk Button Blouse", "Top", "Ivory", ["blouse", "silk", "work", "smart casual", "classic"], "Women's", "Silk"),
       item("knit", "Camel Ribbed Knit Top", "Top", "Camel", ["knit", "ribbed", "fitted", "work", "fall"], "Women's", "Viscose"),
@@ -286,6 +324,14 @@ export const PERSONAS: Persona[] = [
       item("leggings", "Black High-Waist Leggings", "Bottom", "Black", ["leggings", "activewear", "workout", "yoga", "gym", "athletic"], "Women's", "Nylon"),
       item("sportsbra", "Sage Green Sports Bra", "Top", "Sage", ["sports bra", "activewear", "workout", "yoga", "gym", "athletic"], "Women's", "Nylon"),
       item("runners", "White Running Sneakers", "Shoes", "White", ["running shoes", "sneakers", "athletic", "workout", "gym"], "Women's", "Mesh"),
+      ...holiday([
+        ["dress", "Red Velvet Wrap Midi Dress", "Dress", "Red", "Velvet"],
+        ["blazer", "Black Velvet Blazer", "Outerwear", "Black", "Velvet"],
+        ["turtleneck", "Cream Cable-Knit Turtleneck", "Top", "Cream", "Wool"],
+        ["skirt", "Green Tartan Wool Midi Skirt", "Bottom", "Green", "Wool"],
+        ["pumps", "Black Velvet Pointed Pumps", "Shoes", "Black", "Velvet"],
+        ["earrings", "Pearl Drop Earrings", "Accessory", "White", "Pearl"],
+      ], "Women's"),
       item("pajamas", "Blush Satin Pajama Set", "Top", "Blush", ["pajamas", "sleepwear", "lounge", "sleep"], "Women's", "Satin"),
     ],
   },
