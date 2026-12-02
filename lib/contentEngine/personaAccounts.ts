@@ -68,13 +68,14 @@ export async function personaOtp(key: string): Promise<{ email: string; otp: str
 
 /**
  * Where a seeded item sits in the closet grid (the apps sort ascending). A closet's core pieces
- * lead; add-on layers (w- winter, h- holiday, o- occasions/everyday) and anything seeded into the
+ * lead, in wardrobe order (its signature pieces first, pajamas last: a reversed order opened every
+ * clip on the pajama set); add-on layers (w- winter, h- holiday, o- occasions/everyday) and anything seeded into the
  * reviewer closet (`original`, whose core was built in the app) go to the END, because the
  * original-closet capture flows pick their pieces from the top of the grid (2026-12-02: 63 add-ons
  * seeded on top broke Rate, Complete, Resale and Photo Cleanup takes).
  */
 export function seededSortIndex(persona: string, slot: string, index: number): number {
-  return persona === "original" || /^[who]-/.test(slot) ? 10_000 + index : -index;
+  return persona === "original" || /^[who]-/.test(slot) ? 10_000 + index : index;
 }
 
 /** The ClothingItem document the iOS/Android apps decode (Models.swift). */
