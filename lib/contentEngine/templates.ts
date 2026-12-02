@@ -191,27 +191,29 @@ flows.push({
 // are pre-2.2 footage, retired by Tyler on 2026-11-16, so every feature is now filmed
 // live on the current app with the same flows that made those masters. Beat text is
 // borrowed from the old take, so it is marked live (scores, prices and pieces differ).
-// Filmed on `original`: these flows pick that closet's pieces by name.
-const FILMED: [stem: string, flow: string][] = [
+// Filmed on `original` (these flows pick that closet's pieces by name) unless a closet is given:
+// scan, try-on and the closet tour film on menswear (Tyler, 2026-12-02: the reviewer closet is full of
+// photos of a person, and the batch had too many women's voices).
+const FILMED: [stem: string, flow: string, closet?: string][] = [
   ["01_rate_outfit", "rate_outfit_social"],
   ["03_complete_outfit", "complete_outfit_social"],
   ["06_resale_listing", "resale_listing_social"],
-  ["07_closet_tour", "closet_tour_social"],
+  ["07_closet_tour", "closet_tour_social", "menswear"],
   ["08_closet_insights", "closet_insights_social"],
   ["09_color_season", "color_season_social"],
   ["10_photo_cleanup", "photo_cleanup_social"],
   ["11_add_item", "add_item_social"],
-  ["12_scan_item", "scan_item_social"],
-  ["14_see_it_on", "try_on_social"],
+  ["12_scan_item", "scan_item_social", "menswear"],
+  ["14_see_it_on", "try_on_social", "menswear"],
 ];
 
-const films: Template[] = FILMED.map(([stem, flow]) => ({
+const films: Template[] = FILMED.map(([stem, flow, closet]) => ({
   key: `film:${FOOTAGE[stem].feature}`,
   kind: "flow",
   feature: FOOTAGE[stem].feature,
   footage: stem,
   flow,
-  closet: "original",
+  closet: closet ?? "original",
   inputs: [],
   beats: liveBeats(FOOTAGE[stem].beats),
   shows: `${RECUT_SHOWS[stem] ?? stem} Filmed fresh on the current app, so any score, price, number or named piece will differ.`,
