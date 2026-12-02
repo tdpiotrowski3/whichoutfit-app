@@ -278,3 +278,17 @@ export async function reorderSeeded(persona: string): Promise<{ updated: number 
   }
   return { updated };
 }
+
+/** Soft-delete specific items from a capture closet (the way the apps delete, so a synced device drops them). */
+export async function removeItems(persona: string, ids: string[]): Promise<{ removed: number }> {
+  const p = getPersona(persona);
+  if (!p) throw new Error(`unknown persona ${persona}`);
+  const clean = ids.map((i) => String(i).toLowerCase()).filter((i) => /^[0-9a-f-]{36}$/.test(i)).slice(0, 20);
+  if (!clean.length) return { removed: 0 };
+  const uid = await ensurePersonaUser(p);
+  const now = new Date().toISOString();
+  const { data, error } = await admin().from("closet_items").update({ deleted_at: now, updated_at: now })
+    .eq("user_id", uid).in("id", clean).is("deleted_at", null).select("id");
+  if (error) throw error;
+  return { removed: data?.length ?? 0 };
+}
