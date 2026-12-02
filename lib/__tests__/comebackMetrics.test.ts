@@ -76,4 +76,14 @@ describe("comeback metrics", () => {
     expect(r.excludedInstalls).toBe(1);
     expect(new Set(r.events.map((e) => e.install_id))).toEqual(new Set(["w2", "p1"]));
   });
+  it("drops Play pre-launch robots: bot-marked events and signed-out 'unknown' installs", () => {
+    const r = realEvents([
+      ev({ install_id: "a1", platform: "android", props: { bot: true } }),
+      ev({ install_id: "unknown", platform: "android" }),
+      ev({ install_id: "unknown", platform: "android", user_id: "u1" }),
+      ev({ install_id: "a2", platform: "android" }),
+    ]);
+    expect(r.events.map((e) => e.install_id + ":" + (e.user_id ?? ""))).toEqual(["unknown:u1", "a2:"]);
+    expect(r.excludedInstalls).toBe(2);
+  });
 });
