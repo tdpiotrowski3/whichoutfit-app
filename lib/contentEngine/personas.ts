@@ -186,7 +186,7 @@ export const PERSONAS: Persona[] = [
         ["hoodie", "Black Zip-Up Hoodie", "Outerwear", "Black", "Cotton", ["hoodie", "zip-up", ...OCC.travel, ...OCC.casual, ...OCC.gym]],
         ["backpack", "Black Nylon Backpack", "Accessory", "Black", "Nylon", ["backpack", "bag", ...OCC.travel]],
         ["runshorts", "Black Running Shorts", "Bottom", "Black", "Nylon", ["running shorts", ...OCC.gym, ...OCC.summer]],
-        ["sundress", "Yellow Floral Cotton Sundress", "Dress", "Yellow", "Cotton", ["sundress", "floral", ...OCC.summer, ...OCC.casual, ...OCC.daytime]],
+        ["sundress", "Yellow Floral Midi Wrap Sundress", "Dress", "Yellow", "Cotton", ["sundress", "floral", ...OCC.summer, ...OCC.casual, ...OCC.daytime]],
         ["denimshorts", "Light Wash Denim Shorts", "Bottom", "Light Blue", "Denim", ["shorts", "denim", ...OCC.summer, ...OCC.casual]],
         ["tank", "White Ribbed Tank Top", "Top", "White", "Cotton", ["tank top", "ribbed", ...OCC.summer, ...OCC.casual]],
         ["cardigan", "Navy Lightweight Cardigan", "Outerwear", "Navy", "Cotton", ["cardigan", ...OCC.transitional, ...OCC.casual, ...OCC.travel]],
