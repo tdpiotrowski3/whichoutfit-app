@@ -26,13 +26,18 @@ const t = (iso: string | null | undefined) => (iso ? Date.parse(iso) : 0);
 const person = (e: EvRow) => e.user_id || "i:" + e.install_id;
 
 /**
- * Drop web installs that never signed in. The web app needs an account (accounts start on the phone), so these are
- * local test runs (smoke tests, crawls, screenshots sent events before 2026-10-30) or bounces at the sign-in page.
+ * Drop events that aren't people:
+ * - web installs that never signed in. The web app needs an account (accounts start on the phone), so these are
+ *   local test runs (smoke tests, crawls, screenshots sent events before 2026-10-30) or bounces at the sign-in page;
+ * - Google's Play pre-launch robots (Firebase Test Lab): props.bot, set by the app from Comeback Android 1.0.1 (vc19);
+ * - signed-out install id "unknown": before vc19, every device whose WebView lacked crypto.randomUUID shared that id.
+ *   In practice that was the pre-launch robots (bursts right after each Play upload: Nov 2-5, Dec 2).
  */
 export function realEvents(events: EvRow[]): { events: EvRow[]; excludedInstalls: number } {
   const signed = new Set(events.filter((e) => e.user_id).map((e) => e.install_id));
   const dropped = new Set<string>();
-  const kept = events.filter((e) => { const drop = e.platform === "web" && !signed.has(e.install_id); if (drop) dropped.add(e.install_id); return !drop; });
+  const isBot = (e: EvRow) => e.props?.bot === true || (e.install_id === "unknown" && !e.user_id);
+  const kept = events.filter((e) => { const drop = isBot(e) || (e.platform === "web" && !signed.has(e.install_id)); if (drop) dropped.add(e.install_id); return !drop; });
   return { events: kept, excludedInstalls: dropped.size };
 }
 
