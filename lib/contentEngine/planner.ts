@@ -4,7 +4,7 @@ import { cleanHashtags } from "./hashtags";
 import { errorMessage } from "./auth";
 import { sendAdminAlert } from "@/lib/alert";
 import { generateJson, llmProvider } from "./llm";
-import { TEMPLATES, getTemplate, CTA_LINE, type Template } from "./templates";
+import { ALL_TEMPLATES, TEMPLATES, getTemplate, CTA_LINE, type Template } from "./templates";
 import { launchSteer, needsReview, featureOf, type IdeaFields } from "./rules";
 import { PERSONAS, voiceFor } from "./personas";
 import { seededSlots, closetSize } from "./personaAccounts";
@@ -157,7 +157,7 @@ export async function refillRunway(now = new Date()): Promise<RefillResult> {
 }
 
 function showsFor(clipId: string): string {
-  const t = TEMPLATES.find((x) => x.kind === "recut" && x.footage === clipId);
+  const t = ALL_TEMPLATES.find((x) => x.kind === "recut" && x.footage === clipId);
   return t?.shows ?? featureOf(clipId).replace(/_/g, " ");
 }
 
