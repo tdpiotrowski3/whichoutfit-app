@@ -66,6 +66,17 @@ export async function personaOtp(key: string): Promise<{ email: string; otp: str
   return { email, otp, readOnly: false, syncWait: p.startsEmpty ? 0 : p.cloneFrom ? 90 : 30 };
 }
 
+/**
+ * Where a seeded item sits in the closet grid (the apps sort ascending). A closet's core pieces
+ * lead; add-on layers (w- winter, h- holiday, o- occasions/everyday) and anything seeded into the
+ * reviewer closet (`original`, whose core was built in the app) go to the END, because the
+ * original-closet capture flows pick their pieces from the top of the grid (2026-12-02: 63 add-ons
+ * seeded on top broke Rate, Complete, Resale and Photo Cleanup takes).
+ */
+export function seededSortIndex(persona: string, slot: string, index: number): number {
+  return persona === "original" || /^[who]-/.test(slot) ? 10_000 + index : -index;
+}
+
 /** The ClothingItem document the iOS/Android apps decode (Models.swift). */
 export function clothingDoc(persona: string, it: WardrobeItem, index: number) {
   const id = itemId(persona, it.slot);
@@ -82,7 +93,7 @@ export function clothingDoc(persona: string, it: WardrobeItem, index: number) {
     // Seconds precision: iOS decodes .iso8601 WITHOUT fractional seconds and
     // drops a document that has them (CLAUDE.md, wire-format invariant).
     dateAdded: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
-    sortIndex: -index,
+    sortIndex: seededSortIndex(persona, it.slot, index),
     resaleCategory: it.resaleCategory,
     processingStatus: "ready",
   };
@@ -244,4 +255,26 @@ export async function closetSize(persona: string): Promise<number> {
     .is("deleted_at", null);
   if (error) throw error;
   return count ?? 0;
+}
+
+/** Rewrite every seeded item's sortIndex (seededSortIndex) in place; photos and other fields untouched. */
+export async function reorderSeeded(persona: string): Promise<{ updated: number }> {
+  const p = getPersona(persona);
+  if (!p) throw new Error(`unknown persona ${persona}`);
+  const uid = await ensurePersonaUser(p);
+  const db = admin();
+  let updated = 0;
+  for (const [index, w] of p.wardrobe.entries()) {
+    const id = itemId(persona, w.slot).toLowerCase();
+    const { data } = await db.from("closet_items").select("data").eq("user_id", uid).eq("id", id).is("deleted_at", null).maybeSingle();
+    if (!data) continue;
+    const want = seededSortIndex(persona, w.slot, index);
+    if ((data.data as { sortIndex?: number }).sortIndex === want) continue;
+    const { error } = await db.from("closet_items")
+      .update({ data: { ...(data.data as object), sortIndex: want }, updated_at: new Date().toISOString() })
+      .eq("user_id", uid).eq("id", id);
+    if (error) throw error;
+    updated++;
+  }
+  return { updated };
 }

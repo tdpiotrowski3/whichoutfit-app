@@ -4,7 +4,7 @@ import { Card } from "@/components/ui";
 import { DraftIdeasButton } from "@/components/studio/DraftIdeasButton";
 import { NewVideo, CancelButton, ClosetRefresh, type TemplateOption, type ClosetOption } from "@/components/studio/StudioClient";
 import { AgentConsole, IdeaCard, type AgentState } from "@/components/studio/Agent";
-import { TEMPLATES, lineCeiling, type Template } from "@/lib/contentEngine/templates";
+import { ALL_TEMPLATES, TEMPLATES, lineCeiling, type Template } from "@/lib/contentEngine/templates";
 import { StrategyPanel } from "@/components/studio/StrategyPanel";
 import type { Plan } from "@/lib/contentEngine/strategy";
 import type { Provider } from "@/lib/contentEngine/llm";
@@ -184,7 +184,7 @@ export function ContentStudioView({ now, ideas, posts, worker, closets, autopilo
             ) : (
               <div className="space-y-4">
                 {review.map((i) => {
-                  const t = TEMPLATES.find((x) => x.key === i.template);
+                  const t = ALL_TEMPLATES.find((x) => x.key === i.template);
                   return (
                     <IdeaCard
                       key={`${i.id}-${i.status}-${i.voiceover.join("|").length}`}
