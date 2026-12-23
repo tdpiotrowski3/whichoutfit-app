@@ -1,5 +1,6 @@
 import { getAiDaily } from "@/lib/data";
 import { Card } from "@/components/ui";
+import { admin } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,8 @@ export default async function AiPage() {
         )}
       </Card>
 
+      <ModelCompare />
+
       <Card title="By kind">
         <div className="space-y-2">
           {[...byKind.entries()].sort((a, b) => b[1].calls - a[1].calls).map(([kind, v]) => (
@@ -92,5 +95,68 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <div className="text-xs font-medium uppercase tracking-wide text-[var(--wo-muted)]">{label}</div>
       <div className="mt-2 text-2xl font-semibold">{value}</div>
     </div>
+  );
+}
+
+// Stylist calls by the model that answered, last 30 days. Pairs with the
+// per-user model picker on the Users page: put a test account on another model,
+// use the app, then compare here (the quality call is still yours).
+type StylistRow = { user_id: string | null; metadata: { model?: string; tokens?: { totalTokenCount?: number }; free_redo?: boolean } | null };
+
+async function loadStylistRows(): Promise<StylistRow[] | null> {
+  try {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data } = await admin()
+      .from("usage_events")
+      .select("user_id, metadata")
+      .eq("event", "ai_call")
+      .eq("kind", "stylist")
+      .gte("created_at", since)
+      .limit(20000);
+    return (data ?? []) as StylistRow[];
+  } catch {
+    return null;
+  }
+}
+
+async function ModelCompare() {
+  const rows = await loadStylistRows();
+  if (!rows) return null;
+  const by = new Map<string, { calls: number; users: Set<string>; tokens: number; redos: number }>();
+  for (const r of rows) {
+    const m = r.metadata?.model ?? "unknown";
+    const v = by.get(m) ?? { calls: 0, users: new Set<string>(), tokens: 0, redos: 0 };
+    v.calls++;
+    if (r.user_id) v.users.add(r.user_id);
+    v.tokens += r.metadata?.tokens?.totalTokenCount ?? 0;
+    if (r.metadata?.free_redo) v.redos++;
+    by.set(m, v);
+  }
+  return (
+    <Card title="Stylist by model · 30d">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-[var(--wo-muted)]">
+            <th className="py-2 pr-4 font-medium">Model</th>
+            <th className="py-2 pr-4 font-medium text-right">Calls</th>
+            <th className="py-2 pr-4 font-medium text-right">Users</th>
+            <th className="py-2 pr-4 font-medium text-right">Avg tokens</th>
+            <th className="py-2 font-medium text-right">Free redos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...by.entries()].sort((a, b) => b[1].calls - a[1].calls).map(([m, v]) => (
+            <tr key={m} className="border-t border-[var(--wo-border)]">
+              <td className="py-2 pr-4 font-medium">{m}</td>
+              <td className="py-2 pr-4 text-right">{v.calls}</td>
+              <td className="py-2 pr-4 text-right">{v.users.size}</td>
+              <td className="py-2 pr-4 text-right">{Math.round(v.tokens / v.calls).toLocaleString()}</td>
+              <td className="py-2 text-right">{Math.round((v.redos / v.calls) * 100)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs text-[var(--wo-muted)]">Set a test model per account on the Users page. Redo rate is a rough “didn’t like it” signal.</p>
+    </Card>
   );
 }
