@@ -11,7 +11,8 @@ import { num, utcDay, type SocialMetricRow } from "./social";
 //   TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET – the app's (sandbox) credentials
 //
 // The owner connects once from the dashboard (/api/tiktok/connect). The tokens
-// live in social_tokens (service role only): the access token lasts a day and
+// live in social_tokens (service role only; since 2026-12-23 a trigger moves them into
+// Vault and reads go through social_tokens_decrypted): the access token lasts a day and
 // is refreshed on use; the refresh token lasts a year.
 
 const AUTH = "https://www.tiktok.com/v2/auth/authorize/";
@@ -82,7 +83,7 @@ export async function exchangeCode(code: string): Promise<void> {
 
 /** A live access token, refreshed when it is within 10 minutes of expiring; null when not connected. */
 export async function accessToken(): Promise<string | null> {
-  const { data, error } = await admin().from("social_tokens").select("*").eq("provider", PROVIDER).maybeSingle();
+  const { data, error } = await admin().from("social_tokens_decrypted").select("*").eq("provider", PROVIDER).maybeSingle();
   if (error || !data) return null;
   const row = data as TokenRow;
   if (Date.parse(row.expires_at) - Date.now() > 10 * 60_000) return row.access_token;
