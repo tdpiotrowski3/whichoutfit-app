@@ -3,7 +3,8 @@
 // "" = no override (the AI_MODEL secret, currently gemini-3.8-flash).
 export const AI_MODEL_CHOICES: { id: string; label: string }[] = [
   { id: "", label: "Default (3.8 Flash)" },
-  { id: "gemini-3.1-pro-preview", label: "3.1 Pro (preview)" },
-  { id: "gemini-pro-latest", label: "Pro (latest)" },
-  { id: "gemini-3.1-flash-lite", label: "3.1 Flash-Lite (cheaper)" },
+  { id: "gemini-4-carbon", label: "Carbon (best, ~2.7x cost)" },
+  { id: "gemini-4-neon", label: "Neon (~2x cost)" },
+  { id: "gemini-helium", label: "Helium (fast, same cost)" },
+  { id: "gemini-3.5-flash-lite", label: "3.5 Flash-Lite (cheapest)" },
 ];
